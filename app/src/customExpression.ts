@@ -12,7 +12,7 @@ export async function decodeExpression(data: ArrayBuffer) {
   try {
     await decoder.tracks.ready;
     const count = decoder.tracks.selectedTrack?.frameCount ?? 0;
-    if (!count || count > 100) throw Error('Frame limit');
+    if (!count || count > 200) throw Error('Frame limit');
     let total = 0;
     for (let frameIndex=0; frameIndex<count; frameIndex++) {
       const {image} = await decoder.decode({frameIndex});
@@ -33,6 +33,15 @@ export async function decodeExpression(data: ArrayBuffer) {
         frames.push(canvas);
       } finally { image.close(); }
     }
+    const totalDuration = times.reduce((a,b)=>a+b,0);
+    if (totalDuration < 2000 || data.byteLength <= 100*1024) {
+      const repeat = Math.min(5, Math.max(3, Math.ceil(2000 / Math.max(1,totalDuration))));
+      const originalFrames = frames.slice();
+      const originalTimes = times.slice();
+      frames.length = 0;
+      times.length = 0;
+      for (let n=0; n<repeat; n++) { frames.push(...originalFrames); times.push(...originalTimes); }
+    }
     return {frames,times};
   } finally { decoder.close(); }
 }
@@ -45,3 +54,5 @@ export async function customExpression(action:'kiss'|'jump') {
     console.warn('Using built-in expression',action);
   }
 }
+
+
