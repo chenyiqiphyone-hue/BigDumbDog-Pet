@@ -74,6 +74,7 @@ export class BigDumbDogRenderer {
   this.ready=Promise.all(pending).then(()=>{this.loaded=true;});
  }
  playCustom(frames:CanvasImageSource[], times:number[]) { this.customFrames=frames; this.customTimes=times; this.customStart=performance.now(); }
+ async setCustomPose(pose:'jump'|'kiss', action:string) { const clip=await customExpression(action); if(clip){ this.images[pose]=clip.frames; this.controller.setTimes(pose,clip.times); } }
  frame(now:number, privacy:boolean) {
   if(!this.loaded) return;
   const total=this.customTimes.reduce((a,b)=>a+b,0);
@@ -82,3 +83,4 @@ export class BigDumbDogRenderer {
   return this.images[pose][frame];
  }
 }
+

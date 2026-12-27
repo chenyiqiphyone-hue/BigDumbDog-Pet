@@ -19,6 +19,8 @@ export class DogEngine {
     this.previous = undefined;
     this.dog.controller.configure(s.occasionalJump, s.occasionalKiss,
       s.jumpIntervalMinutes, s.kissIntervalMinutes, s.jumpRepeats, s.kissRepeats);
+    void this.dog.setCustomPose('jump', s.jumpExpression);
+    void this.dog.setCustomPose('kiss', s.kissExpression);
     if (s.listeningPaused) this.dog.controller.clearActivity();
   }
 
@@ -77,5 +79,6 @@ export class DogEngine {
     window.removeEventListener('resize', this.resize);
   }
 }
+
 
 

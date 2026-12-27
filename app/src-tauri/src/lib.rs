@@ -192,6 +192,8 @@ fn update_settings(app: AppHandle, state: State<'_, AppState>, mut patch: AppSet
     patch.kiss_interval_minutes=patch.kiss_interval_minutes.clamp(1,1440);
     patch.jump_repeats=patch.jump_repeats.clamp(1,10);
     patch.kiss_repeats=patch.kiss_repeats.clamp(1,10);
+    if patch.jump_expression.trim().is_empty() { patch.jump_expression = "蹦".to_string(); }
+    if patch.kiss_expression.trim().is_empty() { patch.kiss_expression = "亲亲".to_string(); }
     patch.scale = patch.scale.clamp(0.20, 1.50);
     patch.keyboard_layout = normalize_keyboard_layout(&patch.keyboard_layout);
     patch.keyboard_orientation = normalize_keyboard_orientation(&patch.keyboard_orientation);

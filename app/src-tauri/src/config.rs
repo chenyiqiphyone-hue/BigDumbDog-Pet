@@ -1,6 +1,8 @@
 fn default_jump_minutes()->u32{2}
 fn default_kiss_minutes()->u32{5}
 fn default_repeats()->u32{3}
+fn default_jump_expression()->String{"蹦".to_string()}
+fn default_kiss_expression()->String{"亲亲".to_string()}
 
 #[cfg(test)]
 mod private_settings_migration {
@@ -165,6 +167,10 @@ pub struct AppSettings {
     pub jump_repeats:u32,
     #[serde(default = "default_repeats")]
     pub kiss_repeats:u32,
+    #[serde(default = "default_jump_expression")]
+    pub jump_expression: String,
+    #[serde(default = "default_kiss_expression")]
+    pub kiss_expression: String,
     #[serde(default)]
     pub listening_paused: bool,
     #[serde(default = "default_keyboard_layout")]
@@ -204,6 +210,8 @@ impl Default for AppSettings {
             kiss_interval_minutes: 5,
             jump_repeats:3,
             kiss_repeats:3,
+            jump_expression: default_jump_expression(),
+            kiss_expression: default_kiss_expression(),
             listening_paused: false,
             keyboard_layout: default_keyboard_layout(),
             keyboard_orientation: default_keyboard_orientation(),
@@ -392,3 +400,7 @@ mod tests {
         assert_eq!(parsed.tail_key_ids, default_tail_key_ids());
     }
 }
+
+
+
+

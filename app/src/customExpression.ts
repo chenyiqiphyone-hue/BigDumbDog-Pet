@@ -46,7 +46,7 @@ export async function decodeExpression(data: ArrayBuffer) {
   } finally { decoder.close(); }
 }
 
-export async function customExpression(action:'kiss'|'jump') {
+export async function customExpression(action:string) {
   try {
     const data=await invoke<ArrayBuffer>('custom_expression',{action});
     if(data.byteLength) return await decodeExpression(data);
@@ -54,5 +54,6 @@ export async function customExpression(action:'kiss'|'jump') {
     console.warn('Using built-in expression',action);
   }
 }
+
 
 

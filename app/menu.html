@@ -8,8 +8,8 @@
 <label class="setting"><span>窗口置顶</span><input id="alwaysOnTop" type="checkbox" role="switch"><i></i></label>
 <label class="setting"><span>鼠标穿透<small>从托盘可恢复互动</small></span><input id="clickThroughLocked" type="checkbox" role="switch"><i></i></label>
 <details class="fold" open><summary>自动互动</summary>
-<div class="timed-setting"><label class="setting"><span>偶尔跳一跳</span><input id="occasionalJump" type="checkbox" role="switch"><i></i></label><div class="interval-controls"><label class="interval-row"><span>每</span><input id="jumpIntervalMinutes" type="number" min="1" max="1440" step="1" value="2"><span>分钟</span></label><label class="interval-row"><span>连播</span><input id="jumpRepeats" type="number" min="1" max="10" step="1" value="3"><span>遍</span></label></div></div>
-<div class="timed-setting"><label class="setting"><span>偶尔亲亲</span><input id="occasionalKiss" type="checkbox" role="switch"><i></i></label><div class="interval-controls"><label class="interval-row"><span>每</span><input id="kissIntervalMinutes" type="number" min="1" max="1440" step="1" value="5"><span>分钟</span></label><label class="interval-row"><span>连播</span><input id="kissRepeats" type="number" min="1" max="10" step="1" value="3"><span>遍</span></label></div></div>
+<div class="timed-setting"><label class="setting"><span id="jump-title">偶尔蹦</span><input id="occasionalJump" type="checkbox" role="switch"><i></i></label><div class="expression-choice"><label>表情<select id="jumpExpression"></select></label></div><div class="interval-controls"><label class="interval-row"><span>每</span><input id="jumpIntervalMinutes" type="number" min="1" max="1440" step="1" value="2"><span>分钟</span></label><label class="interval-row"><span>连播</span><input id="jumpRepeats" type="number" min="1" max="10" step="1" value="3"><span>遍</span></label></div></div>
+<div class="timed-setting"><label class="setting"><span id="kiss-title">偶尔亲亲</span><input id="occasionalKiss" type="checkbox" role="switch"><i></i></label><div class="expression-choice"><label>表情<select id="kissExpression"></select></label></div><div class="interval-controls"><label class="interval-row"><span>每</span><input id="kissIntervalMinutes" type="number" min="1" max="1440" step="1" value="5"><span>分钟</span></label><label class="interval-row"><span>连播</span><input id="kissRepeats" type="number" min="1" max="10" step="1" value="3"><span>遍</span></label></div></div>
 </details>
 <label class="setting"><span>开机启动</span><input id="autostart" type="checkbox" role="switch"><i></i></label>
 <label class="setting"><span>暂停键鼠监听</span><input id="listeningPaused" type="checkbox" role="switch"><i></i></label>
@@ -18,4 +18,5 @@
 <footer><button id="reset">重置位置</button><button id="quit">退出大笨狗</button></footer>
 <p class="status" id="status" role="status">设置会自动保存</p>
 </main><script type="module" src="/src/menuMain.ts"></script></body></html>
+
 
