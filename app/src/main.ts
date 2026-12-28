@@ -10,7 +10,12 @@ const engine=new DogEngine(canvas);
 let settings:DogSettings;let dragging=false;
 const shortcutHeld=new Set<number>(); const shortcutTriggered=new Set<number>();
 const cleanup:Array<()=>void>=[];
-function apply(s:DogSettings){settings=s;engine.apply(s);}
+function apply(s:DogSettings){
+ const previous=JSON.stringify(settings?.shortcutSlots||[]);
+ settings=s;
+ if(previous!==JSON.stringify(s.shortcutSlots||[])){shortcutHeld.clear();shortcutTriggered.clear();}
+ engine.apply(s);
+}
 type Input={kind:string;vk?:number};
 async function start(){
  cleanup.push(await listen<DogSettings>('kuro-settings',e=>apply(e.payload)));
