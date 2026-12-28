@@ -8,6 +8,7 @@ import type {DogSettings} from './dogSettings';
 const canvas=document.querySelector<HTMLCanvasElement>('#pet-canvas')!;
 const engine=new DogEngine(canvas);
 let settings:DogSettings;let dragging=false;
+const shortcutHeld=new Set<number>(); const shortcutTriggered=new Set<number>();
 const cleanup:Array<()=>void>=[];
 function apply(s:DogSettings){settings=s;engine.apply(s);}
 type Input={kind:string;vk?:number};
@@ -22,11 +23,15 @@ async function start(){
  cleanup.push(await listen<Input>('kuro-input',e=>{
   if(settings?.listeningPaused)return;
   const p=e.payload;
-  if(p.kind==='keyDown' && p.vk!==undefined)engine.key(p.vk);
+  if(p.vk!==undefined){
+   if(p.kind==='keyDown'){shortcutHeld.add(p.vk); const slots=settings?.shortcutSlots||[]; slots.forEach((slot,index)=>{if(slot.keys?.length>=2&&slot.keys.every(k=>shortcutHeld.has(k))&&!shortcutTriggered.has(index)){shortcutTriggered.add(index);void playShortcut(slot.expression);}}); engine.key(p.vk);}
+   else if(p.kind==='keyUp'){shortcutHeld.delete(p.vk); const slots=settings?.shortcutSlots||[]; slots.forEach((slot,index)=>{if(!slot.keys?.every(k=>shortcutHeld.has(k)))shortcutTriggered.delete(index);});}
+  }
  }));
  cleanup.push(await listen<boolean>('kuro-privacy',e=>engine.setPrivacyMode(e.payload)));
  apply(await invoke<DogSettings>('get_settings'));engine.start();
 }
+async function playShortcut(name:string){try{const data=await invoke<ArrayBuffer>('custom_expression',{action:name});const clip=await decodeExpression(new Uint8Array(data).buffer);if(clip)engine.playCustom(clip.frames,clip.times);}catch(err){console.warn('shortcut expression failed',err);}}
 canvas.addEventListener('contextmenu',e=>{e.preventDefault();void invoke('open_context_menu');});
 canvas.addEventListener('pointermove',e=>{
  const r=canvas.getBoundingClientRect();

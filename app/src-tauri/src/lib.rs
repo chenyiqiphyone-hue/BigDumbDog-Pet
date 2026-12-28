@@ -194,6 +194,9 @@ fn update_settings(app: AppHandle, state: State<'_, AppState>, mut patch: AppSet
     patch.kiss_repeats=patch.kiss_repeats.clamp(1,10);
     if patch.jump_expression.trim().is_empty() { patch.jump_expression = "蹦".to_string(); }
     if patch.kiss_expression.trim().is_empty() { patch.kiss_expression = "亲亲".to_string(); }
+    patch.shortcut_slots.truncate(2);
+    patch.shortcut_slots.retain(|slot| slot.keys.len() >= 2 && !slot.expression.trim().is_empty());
+    for slot in &mut patch.shortcut_slots { slot.keys.sort_unstable(); slot.keys.dedup(); slot.keys.truncate(6); }
     patch.scale = patch.scale.clamp(0.20, 1.50);
     patch.keyboard_layout = normalize_keyboard_layout(&patch.keyboard_layout);
     patch.keyboard_orientation = normalize_keyboard_orientation(&patch.keyboard_orientation);

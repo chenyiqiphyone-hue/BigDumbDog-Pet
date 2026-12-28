@@ -71,6 +71,15 @@ pub fn normalize_headphone_mode(raw: &str) -> String {
     }
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct ShortcutSlot {
+    #[serde(default)]
+    pub keys: Vec<u32>,
+    #[serde(default)]
+    pub expression: String,
+}
+
 pub fn default_keyboard_layout() -> String {
     if cfg!(feature = "layout-108") {
         "108".to_string()
@@ -172,6 +181,8 @@ pub struct AppSettings {
     #[serde(default = "default_kiss_expression")]
     pub kiss_expression: String,
     #[serde(default)]
+    pub shortcut_slots: Vec<ShortcutSlot>,
+    #[serde(default)]
     pub listening_paused: bool,
     #[serde(default = "default_keyboard_layout")]
     pub keyboard_layout: String,
@@ -212,6 +223,7 @@ impl Default for AppSettings {
             kiss_repeats:3,
             jump_expression: default_jump_expression(),
             kiss_expression: default_kiss_expression(),
+            shortcut_slots: Vec::new(),
             listening_paused: false,
             keyboard_layout: default_keyboard_layout(),
             keyboard_orientation: default_keyboard_orientation(),
@@ -400,6 +412,9 @@ mod tests {
         assert_eq!(parsed.tail_key_ids, default_tail_key_ids());
     }
 }
+
+
+
 
 
 
