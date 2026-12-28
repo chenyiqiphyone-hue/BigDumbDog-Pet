@@ -5,7 +5,7 @@ import {EXPRESSION_NAMES} from './expressionLibrary';
 import type {DogSettings} from './dogSettings';
 let settings:DogSettings; let busy=false; let sortEditing=false; let commonEditing=false;
 let queuedSave:{patch:Partial<DogSettings>;successMessage:string}|undefined;
-let expressionNames=[...EXPRESSION_NAMES];
+let expressionNames:string[]=[...EXPRESSION_NAMES];
 type ShortcutSlot={keys:number[];expression:string};
 let shortcutRecording=-1; const shortcutHeld=new Set<number>();
 const status=document.querySelector('#status')!;
