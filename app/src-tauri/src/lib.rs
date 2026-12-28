@@ -1230,6 +1230,7 @@ pub fn run() {
             bigdumbdog_kiss,
             bigdumbdog_jump,
             expressions::custom_expression,
+            expressions::list_expressions,
             update_settings,
             open_context_menu,
             close_context_menu,

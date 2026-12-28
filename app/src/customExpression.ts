@@ -1,6 +1,6 @@
 import {invoke} from '@tauri-apps/api/core';
 
-export async function decodeExpression(data: ArrayBuffer) {
+export async function decodeExpression(data: ArrayBuffer, options: {repeatShort?: boolean} = {}) {
   const b = new Uint8Array(data);
   const type = b[0]===71 && b[1]===73 && b[2]===70 ? 'image/gif'
     : b[0]===137 && b[1]===80 ? 'image/png'
@@ -34,7 +34,7 @@ export async function decodeExpression(data: ArrayBuffer) {
       } finally { image.close(); }
     }
     const totalDuration = times.reduce((a,b)=>a+b,0);
-    if (totalDuration < 2000 || data.byteLength <= 100*1024) {
+    if (options.repeatShort !== false && (totalDuration < 2000 || data.byteLength <= 100*1024)) {
       const repeat = Math.min(5, Math.max(3, Math.ceil(2000 / Math.max(1,totalDuration))));
       const originalFrames = frames.slice();
       const originalTimes = times.slice();
