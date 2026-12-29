@@ -615,6 +615,21 @@ fn save_window_pos(app: AppHandle) {
 }
 
 #[tauri::command]
+#[cfg(not(windows))]
+fn save_window_pos(app: AppHandle) {
+    if let Some(position) = app
+        .get_webview_window("main")
+        .and_then(|win| win.outer_position().ok())
+    {
+        let state = app.state::<AppState>();
+        let mut settings = state.settings.lock().unwrap();
+        settings.x = Some(position.x);
+        settings.y = Some(position.y);
+        save_settings(&settings);
+    }
+}
+
+#[tauri::command]
 fn reset_position(app: AppHandle) {
     reset_window_position(&app);
 }
@@ -655,6 +670,13 @@ fn default_bottom_right_position(win_w: i32, win_h: i32, _scale_factor: f64) -> 
     }
 }
 
+#[cfg(not(windows))]
+fn default_bottom_right_position(win_w: i32, win_h: i32, scale_factor: f64) -> (i32, i32) {
+    let width = 1440.0 * scale_factor;
+    let height = 900.0 * scale_factor;
+    ((width as i32 - win_w - 28).max(20), (height as i32 - win_h - 48).max(20))
+}
+
 #[cfg(windows)]
 fn get_cursor_pos(_scale_factor: f64) -> Option<(i32, i32)> {
     use windows_sys::Win32::Foundation::POINT;
@@ -667,6 +689,11 @@ fn get_cursor_pos(_scale_factor: f64) -> Option<(i32, i32)> {
             None
         }
     }
+}
+
+#[cfg(not(windows))]
+fn get_cursor_pos(_scale_factor: f64) -> Option<(i32, i32)> {
+    None
 }
 
 #[cfg(windows)]
@@ -1200,6 +1227,8 @@ pub fn run() {
                         None => (target_x, target_y, sz, false),
                     }
                 };
+                #[cfg(not(windows))]
+                let anchored = false;
 
                     let _ = win.set_always_on_top(s.always_on_top);
                     let _ = win.set_position(PhysicalPosition::new(target_x, target_y));

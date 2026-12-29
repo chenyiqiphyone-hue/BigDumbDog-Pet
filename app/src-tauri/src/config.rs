@@ -245,6 +245,17 @@ pub fn app_data_dir() -> PathBuf {
             .unwrap_or_else(|_| PathBuf::from("."));
         base.join("BigDumbDog")
     }
+    #[cfg(target_os = "macos")]
+    {
+        let base = std::env::var("HOME")
+            .map(PathBuf::from)
+            .unwrap_or_else(|_| PathBuf::from("."));
+        base.join("Library").join("Application Support").join("BigDumbDog")
+    }
+    #[cfg(not(any(windows, target_os = "macos")))]
+    {
+        PathBuf::from(".").join("BigDumbDog")
+    }
 }
 
 pub fn config_path() -> PathBuf {
@@ -365,6 +376,22 @@ pub fn set_windows_autostart(enabled: bool) -> Result<(), String> {
         RegCloseKey(hkey);
         result
     }
+}
+
+#[cfg(target_os = "macos")]
+pub fn set_windows_autostart(enabled: bool) -> Result<(), String> {
+    let home = std::env::var("HOME").map_err(|e| e.to_string())?;
+    let dir = PathBuf::from(home).join("Library/LaunchAgents");
+    let path = dir.join("private.bigdumbdog.pet.plist");
+    if !enabled {
+        let _ = fs::remove_file(path);
+        return Ok(());
+    }
+    fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+        .to_string_lossy().to_string();
+    let plist = format!("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n<plist version=\"1.0\"><dict><key>Label</key><string>private.bigdumbdog.pet</string><key>ProgramArguments</key><array><string>{exe}</string></array><key>RunAtLoad</key><true/></dict></plist>\n");
+    fs::write(path, plist).map_err(|e| e.to_string())
 }
 
 #[cfg(test)]

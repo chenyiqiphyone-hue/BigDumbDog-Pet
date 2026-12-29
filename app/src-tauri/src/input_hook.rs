@@ -430,6 +430,55 @@ pub fn start_global_hooks(app: AppHandle) {
         run_windows_hook_loop();
     });
 
+    #[cfg(target_os = "macos")]
+    std::thread::spawn(|| {
+        use rdev::{listen, Button, Event, EventType, Key};
+        let map_key = |key: Key| -> Option<u32> {
+            Some(match key {
+                Key::Alt => 164, Key::AltGr => 165, Key::ControlLeft => 162,
+                Key::ControlRight => 163, Key::ShiftLeft => 160, Key::ShiftRight => 161,
+                Key::CapsLock => 20, Key::Tab => 9, Key::Space => 32, Key::Return => 13,
+                Key::Escape => 27, Key::Backspace => 8, Key::MetaLeft => 91,
+                Key::MetaRight => 92, Key::KeyA => 65, Key::KeyB => 66, Key::KeyC => 67,
+                Key::KeyD => 68, Key::KeyE => 69, Key::KeyF => 70, Key::KeyG => 71,
+                Key::KeyH => 72, Key::KeyI => 73, Key::KeyJ => 74, Key::KeyK => 75,
+                Key::KeyL => 76, Key::KeyM => 77, Key::KeyN => 78, Key::KeyO => 79,
+                Key::KeyP => 80, Key::KeyQ => 81, Key::KeyR => 82, Key::KeyS => 83,
+                Key::KeyT => 84, Key::KeyU => 85, Key::KeyV => 86, Key::KeyW => 87,
+                Key::KeyX => 88, Key::KeyY => 89, Key::KeyZ => 90,
+                Key::Num0 => 48, Key::Num1 => 49, Key::Num2 => 50, Key::Num3 => 51,
+                Key::Num4 => 52, Key::Num5 => 53, Key::Num6 => 54, Key::Num7 => 55,
+                Key::Num8 => 56, Key::Num9 => 57, _ => return None,
+            })
+        };
+        let callback = move |event: Event| {
+            let Some(tx) = HOOK_TX.get() else { return; };
+            match event.event_type {
+                EventType::KeyPress(key) => if let Some(vk) = map_key(key) {
+                    let _ = tx.send(RawHookMsg::KeyDown { vk, scan: 0, source: KeySource::Primary });
+                },
+                EventType::KeyRelease(key) => if let Some(vk) = map_key(key) {
+                    let _ = tx.send(RawHookMsg::KeyUp { vk, scan: 0, source: KeySource::Primary });
+                },
+                EventType::ButtonPress(button) => if let Some(name) = match button { Button::Left => Some("left"), Button::Right => Some("right"), Button::Middle => Some("middle"), _ => None } {
+                    let _ = tx.send(RawHookMsg::MouseDown(name));
+                },
+                EventType::ButtonRelease(button) => if let Some(name) = match button { Button::Left => Some("left"), Button::Right => Some("right"), Button::Middle => Some("middle"), _ => None } {
+                    let _ = tx.send(RawHookMsg::MouseUp(name));
+                },
+                EventType::MouseMove { x, y } => {
+                    let _ = tx.send(RawHookMsg::MouseMove { x: x.round() as i32, y: y.round() as i32 });
+                },
+                EventType::Wheel { delta_x, delta_y } => {
+                    let delta = if delta_y.abs() >= delta_x.abs() { delta_y } else { delta_x };
+                    let _ = tx.send(RawHookMsg::MouseWheel(delta.clamp(-32768, 32767) as i16));
+                },
+                _ => {}
+            }
+        };
+        if let Err(error) = listen(callback) { eprintln!("macOS global input hook stopped: {error:?}"); }
+    });
+
 }
 
 #[cfg(windows)]
@@ -466,6 +515,11 @@ fn normalize_screen_point(x: i32, y: i32) -> (f64, f64) {
     let nx = ((x as f64 - vx) / vw).clamp(0.0, 1.0);
     let ny = ((y as f64 - vy) / vh).clamp(0.0, 1.0);
     (nx, ny)
+}
+
+#[cfg(not(windows))]
+fn normalize_screen_point(x: i32, y: i32) -> (f64, f64) {
+    ((x as f64 / 1920.0).clamp(0.0, 1.0), (y as f64 / 1080.0).clamp(0.0, 1.0))
 }
 
 #[cfg(windows)]

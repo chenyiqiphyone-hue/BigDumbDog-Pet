@@ -1,0 +1,40 @@
+name: Build BigDumbDog macOS
+
+on:
+  push:
+    branches: [macos-support]
+  workflow_dispatch:
+
+jobs:
+  build-macos:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin
+      - name: Install frontend dependencies
+        working-directory: app
+        run: npm ci
+      - name: Run expression tests
+        working-directory: app
+        run: npm run test:expressions
+      - name: Run controller tests
+        working-directory: app
+        run: npm run test:controller
+      - name: Build macOS app
+        working-directory: app
+        run: npm run tauri:build -- --target aarch64-apple-darwin
+      - name: Package macOS artifact
+        run: |
+          mkdir -p dist
+          ditto -c -k --sequesterRsrc --keepParent app/src-tauri/target/aarch64-apple-darwin/release/bundle/macos/*.app dist/DaBenGouPet-macOS-arm64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DaBenGouPet-macOS-arm64
+          path: dist/DaBenGouPet-macOS-arm64.zip
