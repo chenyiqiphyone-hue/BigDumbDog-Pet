@@ -300,10 +300,11 @@ mod mac_impl {
 
     pub fn is_focused_password_field() -> bool {
         unsafe {
-            if IsSecureEventInputEnabled() != 0 {
-                return true;
-            }
-            ax_focused_is_secure_text_field()
+            // Secure Event Input is the stable macOS signal for password and other
+            // protected text fields. Avoid querying AXUIElement on every watcher tick
+            // because some Rosetta-hosted applications can terminate the process when
+            // their accessibility tree is queried from a background thread.
+            IsSecureEventInputEnabled() != 0
         }
     }
 }
