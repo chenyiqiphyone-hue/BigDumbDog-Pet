@@ -6,7 +6,7 @@
 
 BigDumbDog · 你敲键盘，它陪你赶工。鼠标凑过去，它也会凑过来。
 
-**[下载 Windows 便携版 · 预览 14 R2](https://github.com/Killuadwl/BigDumbDog-DesktopPet/releases/download/v1.0.0-preview.14/BigDumbDog-1.0.0-preview.14-portable-r2.zip)**　·　[换表情教程](docs/换表情.md)　·　[历史版本](https://github.com/Killuadwl/BigDumbDog-DesktopPet/releases)
+**[v1.0.0 封版信息](https://github.com/chenyiqiphyone-hue/BigDumbDog-Pet/releases/tag/v1.0.0)**　·　[换表情教程](docs/换表情.md)　·　[版本记录](https://github.com/chenyiqiphyone-hue/BigDumbDog-Pet/releases)
 
 </div>
 
@@ -58,3 +58,4 @@ BigDumbDog · 你敲键盘，它陪你赶工。鼠标凑过去，它也会凑过
 - `我的表情/素材库/` 保存完整 95 个 GIF 素材
 
 程序运行时会从 exe 同级的 `我的表情` 文件夹读取 `kiss.gif` 和 `jump.gif`。更新动作时退出程序，替换文件，再重新启动即可。
+
