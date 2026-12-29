@@ -34,7 +34,7 @@
   "bundle": {
     "active": true,
     "targets": [
-      "nsis"
+      "all"
     ],
     "publisher": "BigDumbDog",
     "shortDescription": "你们的大笨狗桌宠",

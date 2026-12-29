@@ -36,7 +36,9 @@ jobs:
       - name: Package macOS artifact
         run: |
           mkdir -p dist
-          ditto -c -k --sequesterRsrc --keepParent app/src-tauri/target/x86_64-apple-darwin/release/bundle/macos/*.app dist/DaBenGouPet-macOS-x64.zip
+          app_path=$(find app/src-tauri/target/x86_64-apple-darwin/release/bundle -type d -name '*.app' -print -quit)
+          test -n "$app_path"
+          ditto -c -k --sequesterRsrc --keepParent "$app_path" dist/DaBenGouPet-macOS-x64.zip
       - name: Upload macOS build log
         if: always()
         uses: actions/upload-artifact@v4
