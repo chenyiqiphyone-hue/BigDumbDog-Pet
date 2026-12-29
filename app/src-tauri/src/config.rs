@@ -394,8 +394,10 @@ pub fn set_windows_autostart(enabled: bool) -> Result<(), String> {
         return Ok(());
     }
     fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-    let exe = std::env::current_exe().map_err(|e| e.to_string())?;
-        .to_string_lossy().to_string();
+    let exe = std::env::current_exe()
+        .map_err(|e| e.to_string())?
+        .to_string_lossy()
+        .to_string();
     let plist = format!("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n<plist version=\"1.0\"><dict><key>Label</key><string>private.bigdumbdog.pet</string><key>ProgramArguments</key><array><string>{exe}</string></array><key>RunAtLoad</key><true/></dict></plist>\n");
     fs::write(&path, plist).map_err(|e| e.to_string())?;
     let _ = std::process::Command::new("launchctl")
