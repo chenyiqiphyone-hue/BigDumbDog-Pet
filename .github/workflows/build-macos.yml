@@ -29,11 +29,20 @@ jobs:
         run: npm run test:controller
       - name: Build macOS app
         working-directory: app
-        run: npm run tauri:build -- --target x86_64-apple-darwin
+        shell: bash
+        run: |
+          set -o pipefail
+          npm run tauri:build -- --target x86_64-apple-darwin 2>&1 | tee ../macos-build.log
       - name: Package macOS artifact
         run: |
           mkdir -p dist
           ditto -c -k --sequesterRsrc --keepParent app/src-tauri/target/x86_64-apple-darwin/release/bundle/macos/*.app dist/DaBenGouPet-macOS-x64.zip
+      - name: Upload macOS build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: DaBenGouPet-macOS-build-log
+          path: macos-build.log
       - uses: actions/upload-artifact@v4
         with:
           name: DaBenGouPet-macOS-x64
