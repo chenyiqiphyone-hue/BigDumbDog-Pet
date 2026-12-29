@@ -693,7 +693,7 @@ fn get_cursor_pos(_scale_factor: f64) -> Option<(i32, i32)> {
 
 #[cfg(not(windows))]
 fn get_cursor_pos(_scale_factor: f64) -> Option<(i32, i32)> {
-    None
+    input_hook::current_cursor_pos()
 }
 
 #[cfg(windows)]

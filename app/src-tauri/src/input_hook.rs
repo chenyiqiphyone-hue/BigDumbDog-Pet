@@ -2,7 +2,7 @@ use serde::Serialize;
 #[cfg(windows)]
 use std::sync::atomic::{AtomicI32, AtomicU32};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::sync::mpsc;
+use std::sync::{mpsc, Mutex};
 use std::sync::OnceLock;
 use std::time::{Duration, Instant};
 use tauri::{AppHandle, Emitter};
@@ -70,6 +70,7 @@ static KEY_EVENTS_RECEIVED: AtomicU64 = AtomicU64::new(0);
 static ALT_HELD: AtomicBool = AtomicBool::new(false);
 static HOOKS_PAUSED: AtomicBool = AtomicBool::new(false);
 static PASSWORD_PRIVACY_ACTIVE: AtomicBool = AtomicBool::new(false);
+static LAST_CURSOR_POSITION: OnceLock<Mutex<Option<(i32, i32)>>> = OnceLock::new();
 
 pub fn set_password_privacy_active(active: bool) {
     PASSWORD_PRIVACY_ACTIVE.store(active, Ordering::SeqCst);
@@ -121,6 +122,13 @@ pub fn is_alt_pressed() -> bool {
         }
     }
     ALT_HELD.load(Ordering::Relaxed)
+}
+
+#[cfg(not(windows))]
+pub fn current_cursor_pos() -> Option<(i32, i32)> {
+    LAST_CURSOR_POSITION
+        .get()
+        .and_then(|position| *position.lock().ok()?)
 }
 
 pub fn set_hooks_paused(paused: bool) {
@@ -392,6 +400,7 @@ pub fn start_global_hooks(app: AppHandle) {
                         emit_input(&app, InputEvent::MouseWheel { delta });
                     }
                     RawHookMsg::MouseMove { x, y } => {
+                        *LAST_CURSOR_POSITION.get_or_init(|| Mutex::new(None)).lock().unwrap() = Some((x, y));
                         // Drop synthetic 0px repeats and 1px optical sensor desk vibration so sleeping cats are never falsely woken!
                         if let Some((lx, ly)) = last_mouse_xy {
                             if x.abs_diff(lx) <= 1 && y.abs_diff(ly) <= 1 {
