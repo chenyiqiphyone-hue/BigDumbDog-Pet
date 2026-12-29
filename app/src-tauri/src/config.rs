@@ -383,7 +383,13 @@ pub fn set_windows_autostart(enabled: bool) -> Result<(), String> {
     let home = std::env::var("HOME").map_err(|e| e.to_string())?;
     let dir = PathBuf::from(home).join("Library/LaunchAgents");
     let path = dir.join("private.bigdumbdog.pet.plist");
+    let uid = std::process::Command::new("id").arg("-u").output()
+        .map_err(|e| e.to_string())?;
+    let uid = String::from_utf8_lossy(&uid.stdout).trim().to_string();
     if !enabled {
+        let _ = std::process::Command::new("launchctl")
+            .args(["bootout", &format!("gui/{uid}"), path.to_string_lossy().as_ref()])
+            .status();
         let _ = fs::remove_file(path);
         return Ok(());
     }
@@ -391,7 +397,11 @@ pub fn set_windows_autostart(enabled: bool) -> Result<(), String> {
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
         .to_string_lossy().to_string();
     let plist = format!("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n<plist version=\"1.0\"><dict><key>Label</key><string>private.bigdumbdog.pet</string><key>ProgramArguments</key><array><string>{exe}</string></array><key>RunAtLoad</key><true/></dict></plist>\n");
-    fs::write(path, plist).map_err(|e| e.to_string())
+    fs::write(&path, plist).map_err(|e| e.to_string())?;
+    let _ = std::process::Command::new("launchctl")
+        .args(["bootstrap", &format!("gui/{uid}"), path.to_string_lossy().as_ref()])
+        .status();
+    Ok(())
 }
 
 #[cfg(not(any(windows, target_os = "macos")))]
