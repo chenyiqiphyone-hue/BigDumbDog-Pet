@@ -394,6 +394,11 @@ pub fn set_windows_autostart(enabled: bool) -> Result<(), String> {
     fs::write(path, plist).map_err(|e| e.to_string())
 }
 
+#[cfg(not(any(windows, target_os = "macos")))]
+pub fn set_windows_autostart(_enabled: bool) -> Result<(), String> {
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

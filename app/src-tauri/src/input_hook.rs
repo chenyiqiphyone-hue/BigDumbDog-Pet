@@ -448,7 +448,7 @@ pub fn start_global_hooks(app: AppHandle) {
                 Key::ControlRight => 163, Key::ShiftLeft => 160, Key::ShiftRight => 161,
                 Key::CapsLock => 20, Key::Tab => 9, Key::Space => 32, Key::Return => 13,
                 Key::Escape => 27, Key::Backspace => 8, Key::MetaLeft => 91,
-                Key::MetaRight => 92, Key::KeyA => 65, Key::KeyB => 66, Key::KeyC => 67,
+                Key::MetaRight => 92, Key::Function => 166, Key::KeyA => 65, Key::KeyB => 66, Key::KeyC => 67,
                 Key::KeyD => 68, Key::KeyE => 69, Key::KeyF => 70, Key::KeyG => 71,
                 Key::KeyH => 72, Key::KeyI => 73, Key::KeyJ => 74, Key::KeyK => 75,
                 Key::KeyL => 76, Key::KeyM => 77, Key::KeyN => 78, Key::KeyO => 79,
