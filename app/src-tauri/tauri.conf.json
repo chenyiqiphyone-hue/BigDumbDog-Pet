@@ -34,7 +34,9 @@
   "bundle": {
     "active": true,
     "targets": [
-      "all"
+      "nsis",
+      "app",
+      "dmg"
     ],
     "publisher": "BigDumbDog",
     "shortDescription": "你们的大笨狗桌宠",
