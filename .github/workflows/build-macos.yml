@@ -7,7 +7,7 @@ on:
 
 jobs:
   build-macos:
-    runs-on: macos-14
+    runs-on: macos-13
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -17,7 +17,7 @@ jobs:
           cache-dependency-path: app/package-lock.json
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: aarch64-apple-darwin
+          targets: x86_64-apple-darwin
       - name: Install frontend dependencies
         working-directory: app
         run: npm ci
@@ -29,12 +29,12 @@ jobs:
         run: npm run test:controller
       - name: Build macOS app
         working-directory: app
-        run: npm run tauri:build -- --target aarch64-apple-darwin
+        run: npm run tauri:build -- --target x86_64-apple-darwin
       - name: Package macOS artifact
         run: |
           mkdir -p dist
-          ditto -c -k --sequesterRsrc --keepParent app/src-tauri/target/aarch64-apple-darwin/release/bundle/macos/*.app dist/DaBenGouPet-macOS-arm64.zip
+          ditto -c -k --sequesterRsrc --keepParent app/src-tauri/target/x86_64-apple-darwin/release/bundle/macos/*.app dist/DaBenGouPet-macOS-x64.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: DaBenGouPet-macOS-arm64
-          path: dist/DaBenGouPet-macOS-arm64.zip
+          name: DaBenGouPet-macOS-x64
+          path: dist/DaBenGouPet-macOS-x64.zip
