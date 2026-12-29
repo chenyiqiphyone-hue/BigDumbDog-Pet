@@ -1,6 +1,6 @@
 {
   "name": "bigdumbdog",
-  "version": "1.0.0-preview.14",
+  "version": "1.0.0",
   "private": true,
   "description": "今天笨了吗？Windows 大笨狗桌宠",
   "type": "module",
@@ -23,3 +23,4 @@
     "vite": "^6.0.7"
   }
 }
+
